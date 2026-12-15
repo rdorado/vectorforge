@@ -1,0 +1,6 @@
+{
+  "name": "VectorForge",
+  "description": "Non-destructive hierarchical raster-to-vector studio with node-based processing graphs, extensible plugin SDK, and Gemini AI workflows.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
