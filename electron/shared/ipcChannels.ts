@@ -9,6 +9,7 @@ export const IPC_CHANNELS = {
   AI_PROMPT_WORKFLOW: "vf:ai:prompt-workflow",
   AI_OPTIMIZE_SVG: "vf:ai:optimize-svg",
   APP_GET_INFO: "vf:app:get-info",
+  APP_CLOSE_WINDOW: "vf:app:close-window",
 } as const;
 
 export interface DetectRegionsRequest {
@@ -43,6 +44,7 @@ export interface PythonPluginRunRequest {
 export interface VectorForgeDesktopAPI {
   isElectron: true;
   getAppInfo: () => Promise<{ version: string; platform: string; pluginsDir: string }>;
+  closeWindow: () => Promise<void>;
   openProjectFile: () => Promise<{ fileName: string; content: string } | null>;
   saveProjectFile: (suggestedName: string, content: string) => Promise<{ filePath: string } | null>;
   saveSvgFile: (suggestedName: string, svgContent: string) => Promise<{ filePath: string } | null>;

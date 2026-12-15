@@ -59,6 +59,27 @@ export const platformBridge = {
     return null;
   },
 
+  async getAppInfo(): Promise<{ runtime: "Electron Desktop" | "Web Preview"; version: string; platform: string; pluginsDir: string }> {
+    if (window.vectorforge) {
+      const info = await window.vectorforge.getAppInfo();
+      return { runtime: "Electron Desktop", ...info };
+    }
+    return {
+      runtime: "Web Preview",
+      version: "1.0.0",
+      platform: typeof navigator !== "undefined" ? navigator.platform : "browser",
+      pluginsDir: "~/.vectorforge/plugins (Electron desktop only)",
+    };
+  },
+
+  async closeWindow(): Promise<boolean> {
+    if (window.vectorforge) {
+      await window.vectorforge.closeWindow();
+      return true;
+    }
+    return false;
+  },
+
   async discoverDesktopPlugins(): Promise<Array<Record<string, unknown>>> {
     if (window.vectorforge) {
       return window.vectorforge.discoverDesktopPlugins();

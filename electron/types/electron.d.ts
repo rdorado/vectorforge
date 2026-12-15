@@ -7,6 +7,7 @@ declare module "electron" {
     title?: string;
     backgroundColor?: string;
     titleBarStyle?: "default" | "hidden" | "hiddenInset" | "customButtonsOnHover";
+    autoHideMenuBar?: boolean;
     show?: boolean;
     webPreferences?: {
       preload?: string;
@@ -23,6 +24,7 @@ declare module "electron" {
   }
 
   export interface IpcMainInvokeEvent {
+    sender: unknown;
     senderFrame: WebFrameMain;
   }
 
@@ -31,9 +33,12 @@ declare module "electron" {
     loadURL(url: string): Promise<void>;
     loadFile(filePath: string): Promise<void>;
     show(): void;
+    close(): void;
+    removeMenu(): void;
     once(event: string, listener: () => void): this;
     on(event: string, listener: () => void): this;
     static getAllWindows(): BrowserWindow[];
+    static fromWebContents(webContents: unknown): BrowserWindow | null;
     webContents: {
       setWindowOpenHandler(
         handler: (details: { url: string }) => { action: "allow" | "deny" }
@@ -41,6 +46,10 @@ declare module "electron" {
       on(event: string, listener: (...args: unknown[]) => void): void;
     };
   }
+
+  export const Menu: {
+    setApplicationMenu(menu: null): void;
+  };
 
   export const app: {
     whenReady(): Promise<void>;

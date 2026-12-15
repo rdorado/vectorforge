@@ -15,6 +15,7 @@ interface WorkspaceStoreState {
   scope: CompositionScope;
   showPluginsModal: boolean;
   showArchitectureModal: boolean;
+  showAboutModal: boolean;
   toastMsg: string | null;
 
   toggleTheme: () => void;
@@ -25,6 +26,7 @@ interface WorkspaceStoreState {
   setScope: (scope: CompositionScope) => void;
   setShowPluginsModal: (open: boolean) => void;
   setShowArchitectureModal: (open: boolean) => void;
+  setShowAboutModal: (open: boolean) => void;
   notify: (msg: string) => void;
 }
 
@@ -39,6 +41,7 @@ export const useWorkspaceStore = create<WorkspaceStoreState>((set) => ({
   scope: "composite",
   showPluginsModal: false,
   showArchitectureModal: false,
+  showAboutModal: false,
   toastMsg: null,
 
   toggleTheme: () =>
@@ -55,6 +58,7 @@ export const useWorkspaceStore = create<WorkspaceStoreState>((set) => ({
   setScope: (scope) => set({ scope }),
   setShowPluginsModal: (showPluginsModal) => set({ showPluginsModal }),
   setShowArchitectureModal: (showArchitectureModal) => set({ showArchitectureModal }),
+  setShowAboutModal: (showAboutModal) => set({ showAboutModal }),
 
   notify: (msg) => {
     if (toastTimer) window.clearTimeout(toastTimer);

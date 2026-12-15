@@ -13,6 +13,7 @@ import type {
 } from "@shared/types/vectorforge";
 import {
   SAMPLE_ARTWORKS,
+  createBlankProject,
   createDefaultKnightProject,
   createSingleImageProject,
   createStandardProcessingGraph,
@@ -20,6 +21,7 @@ import {
 import { executeImageNodeGraph } from "@features/graph/engine/graphExecutor";
 import { extractRegionDataUrl } from "@features/raster/engine/rasterFilters";
 import { projectPersistence } from "@features/project/services/projectPersistence";
+import { platformBridge } from "@shared/lib/platformBridge";
 import { usePluginStore } from "./usePluginStore";
 import { useWorkspaceStore } from "./useWorkspaceStore";
 import type { AIWorkflowPlan } from "@features/ai/services/aiClient";
@@ -29,6 +31,8 @@ interface ProjectStoreState {
   snapshots: Record<string, GraphExecutionSnapshot>;
 
   bootProject: () => Promise<void>;
+  createNewProject: () => Promise<void>;
+  closeActiveProject: () => Promise<void>;
   selectSample: (sampleId: string) => Promise<void>;
   importImageFromDataUrl: (title: string, dataUrl: string) => Promise<void>;
   importProjectJson: (rawJson: string) => Promise<void>;
@@ -104,9 +108,23 @@ export const useProjectStore = create<ProjectStoreState>((set, get) => ({
   },
 
   bootProject: async () => {
-    await usePluginStore.getState().discoverDesktopPlugins();
-    const saved = projectPersistence.loadLocalProject();
-    const initial = saved ?? (await createDefaultKnightProject());
+    try {
+      await usePluginStore.getState().discoverDesktopPlugins();
+    } catch (err) {
+      console.warn("Plugin discovery skipped during boot:", err);
+    }
+
+    let initial: VForgeProject;
+    let recovered = false;
+    try {
+      const saved = projectPersistence.loadLocalProject();
+      initial = saved ?? (await createDefaultKnightProject());
+    } catch (err) {
+      console.warn("Default sample load failed, booting blank workspace:", err);
+      initial = createBlankProject("Untitled Artwork");
+      recovered = true;
+    }
+
     set({ project: initial, snapshots: {} });
 
     const ws = useWorkspaceStore.getState();
@@ -115,8 +133,42 @@ export const useProjectStore = create<ProjectStoreState>((set, get) => ({
     ws.setSelectedGraphNodeId(rootNodes[4]?.id || rootNodes[0]?.id || null);
 
     for (const id of Object.keys(initial.imageNodes)) {
-      await get().runGraphForNode(id);
+      try {
+        await get().runGraphForNode(id);
+      } catch (err) {
+        console.warn(`Initial graph execution failed for ${id}:`, err);
+      }
     }
+
+    if (recovered) {
+      ws.notify("Opened blank workspace (sample assets could not be preloaded)");
+    }
+  },
+
+  createNewProject: async () => {
+    const blank = createBlankProject("Untitled Project");
+    set({ snapshots: {}, project: blank });
+    persist(blank);
+    const ws = useWorkspaceStore.getState();
+    ws.setSelectedImageNodeId(blank.rootImageNodeId);
+    const rootNodes = blank.imageNodes[blank.rootImageNodeId]?.graph.nodes || [];
+    ws.setSelectedGraphNodeId(rootNodes[4]?.id || rootNodes[0]?.id || null);
+    await get().runGraphForNode(blank.rootImageNodeId);
+    ws.notify("Created new blank project");
+  },
+
+  closeActiveProject: async () => {
+    const closedNative = await platformBridge.closeWindow();
+    if (closedNative) return;
+    const blank = createBlankProject("Empty Workspace");
+    set({ snapshots: {}, project: blank });
+    persist(blank);
+    const ws = useWorkspaceStore.getState();
+    ws.setSelectedImageNodeId(blank.rootImageNodeId);
+    const rootNodes = blank.imageNodes[blank.rootImageNodeId]?.graph.nodes || [];
+    ws.setSelectedGraphNodeId(rootNodes[0]?.id || null);
+    await get().runGraphForNode(blank.rootImageNodeId);
+    ws.notify("Closed active project");
   },
 
   selectSample: async (sampleId) => {

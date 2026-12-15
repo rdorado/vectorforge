@@ -40,6 +40,12 @@ export function registerIpcHandlers(): void {
     };
   });
 
+  ipcMain.handle(IPC_CHANNELS.APP_CLOSE_WINDOW, async (event) => {
+    assertTrustedSender(event);
+    const win = BrowserWindow.fromWebContents(event.sender) || BrowserWindow.getAllWindows()[0];
+    win?.close();
+  });
+
   ipcMain.handle(IPC_CHANNELS.PROJECT_OPEN_DIALOG, async (event) => {
     assertTrustedSender(event);
     const win = BrowserWindow.getAllWindows()[0];

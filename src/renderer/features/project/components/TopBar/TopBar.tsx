@@ -1,13 +1,16 @@
-import React, { useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   BookOpen,
   Download,
+  FilePlus2,
   FolderOpen,
   ImagePlus,
+  Info,
   Moon,
   Puzzle,
   Save,
   Sun,
+  XCircle,
 } from "lucide-react";
 import { SAMPLE_ARTWORKS } from "@renderer/data/defaultProject";
 import { useProjectStore } from "@stores/useProjectStore";
@@ -17,11 +20,17 @@ import { serializeVectorDocumentToSvg } from "@features/vector/engine/svgSeriali
 import { Button } from "@shared/components/Button/Button";
 import styles from "./TopBar.module.css";
 
+type OpenMenu = "file" | "help" | null;
+
 export const TopBar: React.FC = () => {
   const imageInputRef = useRef<HTMLInputElement>(null);
   const projectInputRef = useRef<HTMLInputElement>(null);
+  const menuBarRef = useRef<HTMLDivElement>(null);
+  const [openMenu, setOpenMenu] = useState<OpenMenu>(null);
 
   const project = useProjectStore((s) => s.project);
+  const createNewProject = useProjectStore((s) => s.createNewProject);
+  const closeActiveProject = useProjectStore((s) => s.closeActiveProject);
   const selectSample = useProjectStore((s) => s.selectSample);
   const importImageFromDataUrl = useProjectStore((s) => s.importImageFromDataUrl);
   const importProjectJson = useProjectStore((s) => s.importProjectJson);
@@ -31,7 +40,35 @@ export const TopBar: React.FC = () => {
   const selectedImageNodeId = useWorkspaceStore((s) => s.selectedImageNodeId);
   const setShowPluginsModal = useWorkspaceStore((s) => s.setShowPluginsModal);
   const setShowArchitectureModal = useWorkspaceStore((s) => s.setShowArchitectureModal);
+  const setShowAboutModal = useWorkspaceStore((s) => s.setShowAboutModal);
   const notify = useWorkspaceStore((s) => s.notify);
+
+  useEffect(() => {
+    const handleOutsideClick = (e: MouseEvent) => {
+      if (menuBarRef.current && !menuBarRef.current.contains(e.target as Node)) {
+        setOpenMenu(null);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpenMenu(null);
+      } else if (e.key === "F1") {
+        e.preventDefault();
+        setOpenMenu(null);
+        setShowAboutModal(true);
+      } else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === "n") {
+        e.preventDefault();
+        setOpenMenu(null);
+        void createNewProject();
+      }
+    };
+    window.addEventListener("mousedown", handleOutsideClick);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("mousedown", handleOutsideClick);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [createNewProject, setShowAboutModal]);
 
   if (!project) return null;
 
@@ -80,6 +117,95 @@ export const TopBar: React.FC = () => {
     <header className={styles.header}>
       <div className={styles.brandZone}>
         <span className={styles.wordmark}>VectorForge</span>
+
+        <div ref={menuBarRef} className={styles.menuBar} role="menubar" aria-label="Application Menu">
+          <div className={styles.menuWrapper}>
+            <button
+              type="button"
+              role="menuitem"
+              aria-haspopup="true"
+              aria-expanded={openMenu === "file"}
+              onClick={() => setOpenMenu((cur) => (cur === "file" ? null : "file"))}
+              onMouseEnter={() => {
+                if (openMenu) setOpenMenu("file");
+              }}
+              className={`${styles.menuTrigger} ${openMenu === "file" ? styles.menuTriggerOpen : ""}`}
+            >
+              File
+            </button>
+            {openMenu === "file" && (
+              <div className={styles.menuDropdown} role="menu" aria-label="File menu">
+                <button
+                  type="button"
+                  role="menuitem"
+                  className={styles.menuItem}
+                  onClick={() => {
+                    setOpenMenu(null);
+                    void createNewProject();
+                  }}
+                >
+                  <span className={styles.menuItemLeft}>
+                    <FilePlus2 className={styles.menuItemIcon} />
+                    <span>New</span>
+                  </span>
+                  <span className={styles.menuShortcut}>Ctrl+N</span>
+                </button>
+                <div className={styles.menuDivider} role="separator" />
+                <button
+                  type="button"
+                  role="menuitem"
+                  className={styles.menuItem}
+                  onClick={() => {
+                    setOpenMenu(null);
+                    void closeActiveProject();
+                  }}
+                >
+                  <span className={styles.menuItemLeft}>
+                    <XCircle className={styles.menuItemIcon} />
+                    <span>Close</span>
+                  </span>
+                  <span className={styles.menuShortcut}>Ctrl+W</span>
+                </button>
+              </div>
+            )}
+          </div>
+
+          <div className={styles.menuWrapper}>
+            <button
+              type="button"
+              role="menuitem"
+              aria-haspopup="true"
+              aria-expanded={openMenu === "help"}
+              onClick={() => setOpenMenu((cur) => (cur === "help" ? null : "help"))}
+              onMouseEnter={() => {
+                if (openMenu) setOpenMenu("help");
+              }}
+              className={`${styles.menuTrigger} ${openMenu === "help" ? styles.menuTriggerOpen : ""}`}
+            >
+              Help
+            </button>
+            {openMenu === "help" && (
+              <div className={styles.menuDropdown} role="menu" aria-label="Help menu">
+                <button
+                  type="button"
+                  role="menuitem"
+                  className={styles.menuItem}
+                  onClick={() => {
+                    setOpenMenu(null);
+                    setShowAboutModal(true);
+                  }}
+                >
+                  <span className={styles.menuItemLeft}>
+                    <Info className={styles.menuItemIcon} />
+                    <span>About</span>
+                  </span>
+                  <span className={styles.menuShortcut}>F1</span>
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+
         <span className={styles.sep} aria-hidden="true">/</span>
         <span className={styles.projectTitle}>{project.name}</span>
       </div>

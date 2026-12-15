@@ -9,12 +9,14 @@ export async function loadHtmlImage(src: string): Promise<HTMLImageElement> {
   }
   return new Promise((resolve, reject) => {
     const img = new Image();
-    img.crossOrigin = "anonymous";
+    if (src.startsWith("http://") || src.startsWith("https://")) {
+      img.crossOrigin = "anonymous";
+    }
     img.onload = () => {
       imageCache.set(src, img);
       resolve(img);
     };
-    img.onerror = (err) => reject(err);
+    img.onerror = () => reject(new Error(`Failed to load image resource: ${src.slice(0, 96)}`));
     img.src = src;
   });
 }

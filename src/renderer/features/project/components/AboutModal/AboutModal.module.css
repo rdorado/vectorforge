@@ -1,0 +1,131 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--vf-z-modal);
+  background-color: var(--vf-bg-overlay);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.modal {
+  width: 100%;
+  max-width: 520px;
+  background-color: var(--vf-bg-surface);
+  border: 1px solid var(--vf-border-strong);
+  border-radius: var(--vf-radius-lg);
+  box-shadow: var(--vf-shadow-elevated);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--vf-border-default);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.brandRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--vf-radius-sm);
+  background-color: var(--vf-bg-active);
+  color: var(--vf-accent-primary-hover);
+  font-family: var(--vf-font-mono);
+  font-size: var(--vf-text-xs);
+  font-weight: 600;
+}
+
+.title {
+  font-family: var(--vf-font-display);
+  font-size: var(--vf-text-lg);
+  font-weight: 700;
+  color: var(--vf-text-primary);
+}
+
+.subtitle {
+  margin-top: 2px;
+  font-size: var(--vf-text-sm);
+  color: var(--vf-text-muted);
+}
+
+.closeBtn {
+  background: transparent;
+  border: none;
+  padding: 6px;
+  border-radius: var(--vf-radius-sm);
+  color: var(--vf-text-muted);
+  cursor: pointer;
+}
+
+.closeBtn:hover {
+  background-color: var(--vf-bg-hover);
+  color: var(--vf-text-primary);
+}
+
+.body {
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.description {
+  font-size: var(--vf-text-base);
+  line-height: 1.55;
+  color: var(--vf-text-secondary);
+}
+
+.infoGrid {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 8px 12px;
+  padding: 12px 14px;
+  border-radius: var(--vf-radius-md);
+  background-color: var(--vf-bg-surface-alt);
+  border: 1px solid var(--vf-border-default);
+  font-size: var(--vf-text-sm);
+}
+
+.infoLabel {
+  color: var(--vf-text-dim);
+  font-weight: 500;
+}
+
+.infoValue {
+  color: var(--vf-text-primary);
+  font-family: var(--vf-font-mono);
+  font-size: var(--vf-text-xs);
+  word-break: break-all;
+}
+
+.featureList {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: var(--vf-text-sm);
+  color: var(--vf-text-muted);
+}
+
+.footer {
+  padding: 12px 20px;
+  border-top: 1px solid var(--vf-border-default);
+  background-color: var(--vf-bg-surface-alt);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}

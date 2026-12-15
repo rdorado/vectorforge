@@ -8,10 +8,10 @@
     "dev": "tsx server.ts",
     "start": "node server.ts",
     "build": "vite build",
-    "build:electron": "tsc -p electron/tsconfig.json",
+    "build:electron": "tsc -p electron/tsconfig.json && tsc -p electron/tsconfig.preload.json && node -e \"require('fs').renameSync('dist-electron/preload/index.js','dist-electron/preload/index.cjs')\"",
     "preview": "vite preview",
     "clean": "rm -rf dist dist-electron server.js",
-    "lint": "tsc --noEmit && tsc -p electron/tsconfig.json --noEmit"
+    "lint": "tsc --noEmit && tsc -p electron/tsconfig.json --noEmit && tsc -p electron/tsconfig.preload.json --noEmit"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

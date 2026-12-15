@@ -327,6 +327,10 @@ if __name__ == "__main__":
 ## 4. User Functionalities & Studio Guide
 
 ### 4.1 Top Bar & Project Management (`TopBar`)
+- **Application Menu**:
+  - **File → New** (`Ctrl+N`): Creates a clean blank `720×480` studio project ready for importing artwork or subdividing.
+  - **File → Close** (`Ctrl+W`): Closes the Electron desktop window (or resets the active workspace in browser preview mode).
+  - **Help → About** (`F1`): Opens the **About VectorForge** modal showing version, active runtime (`Electron Desktop` vs `Web Preview`), OS platform, and local plugins path.
 - **Sample Projects**: Switch instantly between bundled demo workspaces (`Knight & Castle Scene` and `Summit Dynamics Emblem`).
 - **Import Image**: Load any PNG/JPG/WebP/SVG raster artwork as a new root `ImageNode`.
 - **Open / Save `.vforge`**: Persist or restore complete projects (image hierarchy, vector paths, per-node processing graphs, operation history, and export settings). Uses native OS file dialogs in Electron and file upload/download in web browsers.

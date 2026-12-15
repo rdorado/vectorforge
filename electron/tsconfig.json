@@ -11,5 +11,5 @@
     "esModuleInterop": true,
     "resolveJsonModule": true
   },
-  "include": ["./**/*.ts", "./types/**/*.d.ts"]
+  "include": ["./main/**/*.ts", "./shared/**/*.ts", "./types/**/*.d.ts"]
 }

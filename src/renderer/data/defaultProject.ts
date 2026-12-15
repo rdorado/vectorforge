@@ -11,17 +11,20 @@ import type {
 import { BUILTIN_PLUGINS } from "@features/plugins/services/pluginRegistry";
 import { extractRegionDataUrl } from "@features/raster/engine/rasterFilters";
 
+import knightCastleUrl from "../../assets/images/knight_castle_illustration_1797351108212.jpg";
+import mechanicalEmblemUrl from "../../assets/images/mechanical_emblem_badge_1797351109516.jpg";
+
 export const SAMPLE_ARTWORKS = [
   {
     id: "knight-castle",
     label: "Knight & Castle Scene",
-    url: "/src/assets/images/knight_castle_illustration_1797351108212.jpg",
+    url: knightCastleUrl,
     description: "Hierarchical illustration decomposition (Character, Sword, Castle, Trees)",
   },
   {
     id: "summit-emblem",
     label: "Summit Dynamics Emblem",
-    url: "/src/assets/images/mechanical_emblem_badge_1797351109516.jpg",
+    url: mechanicalEmblemUrl,
     description: "Clean geometric badge logo ideal for Outline & Laser Cutting vectorisation",
   },
 ];
@@ -204,3 +207,63 @@ export async function createSingleImageProject(
     exportSettings: { profile: "Web", precision: 2, preserveLayers: true, embedMetadata: true, scale: 1, strokeOnly: false },
   };
 }
+
+export function createBlankProject(title = "Untitled Artwork", width = 720, height = 480): VForgeProject {
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, width, height);
+    ctx.strokeStyle = "#e2e8f0";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(24, 24, width - 48, height - 48);
+  }
+  const blankDataUrl = canvas.toDataURL("image/png");
+  const rootId = "img-root";
+  const vecId = "vec-root";
+
+  return {
+    formatVersion: "1.0.0",
+    id: `proj-new-${Date.now()}`,
+    name: title,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    rootWidth: width,
+    rootHeight: height,
+    rootImageNodeId: rootId,
+    rootVectorNodeId: vecId,
+    imageNodes: {
+      [rootId]: {
+        id: rootId,
+        name: "Blank Canvas",
+        parentId: null,
+        childrenIds: [],
+        bounds: { x: 0, y: 0, width: 1, height: 1 },
+        sourceImageUrl: blankDataUrl,
+        vectorNodeId: vecId,
+        graph: createStandardProcessingGraph(rootId, "outline", 4),
+        metadata: { tags: ["blank", "new"], notes: `Blank studio canvas (${width}×${height}px)` },
+        history: [
+          {
+            id: `hist-${Date.now()}`,
+            timestamp: new Date().toISOString(),
+            action: "New Project Created",
+            detail: `Initialized blank ${width}×${height}px workspace`,
+          },
+        ],
+        visible: true,
+        locked: false,
+        opacity: 1,
+        expanded: true,
+      },
+    },
+    vectorNodes: {
+      [vecId]: makeEmptyVectorNode(vecId, "Blank Canvas", rootId, null, [], "outline"),
+    },
+    pluginRefs: BUILTIN_PLUGINS.map((p) => ({ id: p.id, version: p.version, enabled: p.enabled })),
+    exportSettings: { profile: "Web", precision: 2, preserveLayers: true, embedMetadata: true, scale: 1, strokeOnly: false },
+  };
+}
+

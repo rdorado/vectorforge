@@ -6,6 +6,7 @@ import { PropertiesPanel } from "@features/ai/components/PropertiesPanel/Propert
 import { NodeGraphWorkspace } from "@features/graph/components/NodeGraphWorkspace/NodeGraphWorkspace";
 import { PluginManagerModal } from "@features/plugins/components/PluginManagerModal/PluginManagerModal";
 import { ArchitectureModal } from "@features/architecture/components/ArchitectureModal/ArchitectureModal";
+import { AboutModal } from "@features/project/components/AboutModal/AboutModal";
 import { useProjectStore } from "@stores/useProjectStore";
 import { useWorkspaceStore } from "@stores/useWorkspaceStore";
 import styles from "./App.module.css";
@@ -19,6 +20,7 @@ export default function App() {
   const setSelectedGraphNodeId = useWorkspaceStore((s) => s.setSelectedGraphNodeId);
   const showPluginsModal = useWorkspaceStore((s) => s.showPluginsModal);
   const showArchitectureModal = useWorkspaceStore((s) => s.showArchitectureModal);
+  const showAboutModal = useWorkspaceStore((s) => s.showAboutModal);
   const toastMsg = useWorkspaceStore((s) => s.toastMsg);
 
   useEffect(() => {
@@ -52,6 +54,7 @@ export default function App() {
 
       {showPluginsModal && <PluginManagerModal />}
       {showArchitectureModal && <ArchitectureModal />}
+      {showAboutModal && <AboutModal />}
       {toastMsg && <div className={styles.toast}>{toastMsg}</div>}
     </div>
   );
