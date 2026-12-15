@@ -1,329 +1,475 @@
 # VectorForge
 
-**VectorForge** is a non-destructive, hierarchical raster-to-vector studio built with React 19, TypeScript, Tailwind CSS v4, Express, and the `@google/genai` Interactions API.
+**VectorForge** is a non-destructive, hierarchical raster-to-vector desktop studio built on **Electron** (Main / Preload / Renderer), **React 19**, **TypeScript**, **Zustand**, **CSS Modules**, and the **`@google/genai`** Interactions API.
 
-Unlike single-pass raster-to-SVG converters, VectorForge decomposes raster artwork into an arbitrary-depth **Image Tree** where every spatial region maintains its own editable **Processing Graph** (ComfyUI-style typed DAG) and a synchronized **Vector Tree** node with interactive cubic Bézier editing and Gemini AI-assisted workflows.
+Unlike single-pass raster-to-SVG converters, VectorForge decomposes raster artwork into an arbitrary-depth **Image Tree** where every spatial region owns an independent **Processing Graph** (ComfyUI-style typed DAG) and a synchronized **Vector Tree** node with interactive cubic Bézier editing and Gemini AI-assisted workflows.
 
 ---
 
 ## Table of Contents
 
-1. [Quick Start & Commands](#1-quick-start--commands)
-2. [Repository Structure](#2-repository-structure)
-3. [Core Architecture & Mental Model](#3-core-architecture--mental-model)
-4. [Domain Model & State Management](#4-domain-model--state-management)
-5. [Processing Graph Engine](#5-processing-graph-engine)
-6. [Raster & Vectorisation Algorithms](#6-raster--vectorisation-algorithms)
-7. [Plugin Architecture & Multi-Runtime SDK](#7-plugin-architecture--multi-runtime-sdk)
-8. [Backend Server & Gemini AI API Contracts](#8-backend-server--gemini-ai-api-contracts)
-9. [UI Components Guide](#9-ui-components-guide)
-10. [Developer & Agent Gotchas](#10-developer--agent-gotchas)
+1. [Installation & Setup (Linux & Windows)](#1-installation--setup-linux--windows)
+2. [Debugging Guide](#2-debugging-guide)
+3. [How to Add New Python Components (Plugins)](#3-how-to-add-new-python-components-plugins)
+4. [User Functionalities & Studio Guide](#4-user-functionalities--studio-guide)
+5. [Repository Structure](#5-repository-structure)
+6. [Electron Architecture, IPC & Security](#6-electron-architecture-ipc--security)
+7. [CSS Token System & State Management](#7-css-token-system--state-management)
+8. [Core Domain & Processing Engine](#8-core-domain--processing-engine)
+9. [Developer & Agent Notes](#9-developer--agent-notes)
 
 ---
 
-## 1. Quick Start & Commands
+## 1. Installation & Setup (Linux & Windows)
+
+### Prerequisites
+- **Node.js**: v22.x LTS or newer (`node -v`) and **npm** (`npm -v`).
+- **Python 3.10+**: Required if running third-party `python-spec` sidecar plugins (`python3 --version`).
+- **Git** (optional for cloning) and a **Gemini API Key** from Google AI Studio if using the AI tools (`Detect Regions`, `Prompt Workflow`, `Optimize SVG`).
 
 ### Environment Variables
-See `.env.example`:
-- `GEMINI_API_KEY`: Required on the server (`server.ts`) for `/api/ai/*` endpoints. Never expose this to client code.
-- `APP_URL`: Optional hosted URL reference.
+Create a `.env` file in the repository root (based on `.env.example`):
 
-### NPM Scripts (`package.json`)
-| Command | Action | Notes |
-| --- | --- | --- |
-| `npm run dev` | `tsx server.ts` | Starts Express on port `3000` with Vite HMR middleware mounted. |
-| `npm run build` | `vite build` | Bundles client into `dist/` and copies `src/assets` into `dist/src/assets`. |
-| `npm start` | `node server.ts` | Runs `server.ts` directly (set `NODE_ENV=production` to serve `dist/`). |
-| `npm run lint` | `tsc --noEmit` | Type-checks the entire TypeScript codebase. |
-| `npm run clean` | `rm -rf dist server.js` | Removes build artifacts. |
+```env
+GEMINI_API_KEY="your-gemini-api-key"
+APP_URL="http://localhost:3000"
+```
 
-### Tech Stack
-- **Frontend**: React 19, TypeScript, Tailwind CSS v4 (`@tailwindcss/vite`), `lucide-react`, `motion`
-- **Backend**: Node.js, Express 4, `@google/genai` (`^2.4.0`), `dotenv`, `tsx`
-- **Bundler**: Vite 8 (`vite.config.ts` disables file-watching/HMR when `DISABLE_HMR=true`)
+> **Security Note:** `GEMINI_API_KEY` is read strictly on the server (`server.ts`) or in the Electron Main process (`electron/main/aiService.ts`). Never prefix it with `VITE_` or expose it to renderer code.
 
 ---
 
-## 2. Repository Structure
+### Setup on Linux (Ubuntu / Debian / Fedora / Arch)
+
+1. **Install system prerequisites** (Ubuntu/Debian example):
+   ```bash
+   sudo apt update
+   sudo apt install -y nodejs npm python3 python3-pip python3-venv
+   ```
+   *(If launching Electron natively on Linux, ensure Chromium desktop libraries are installed: `libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2`.)*
+
+2. **Install Node dependencies**:
+   ```bash
+   npm install
+   ```
+
+3. **Run in Web / Express Preview Mode** (serves Vite + Gemini `/api/ai/*` on port `3000`):
+   ```bash
+   npm run dev
+   ```
+   Open `http://localhost:3000` in your browser.
+
+4. **Run as a Native Electron Desktop App**:
+   Install `electron` locally (kept out of default cloud sandbox installs to avoid ~100 MB postinstall downloads), build both bundles, and launch:
+   ```bash
+   npm install -D electron electron-builder
+   npm run build
+   npm run build:electron
+   npx electron .
+   ```
+
+   To run Electron against the live Vite dev server (fast reload):
+   ```bash
+   # Terminal 1
+   npx vite --port 3000
+
+   # Terminal 2
+   npm run build:electron
+   VITE_DEV_SERVER_URL=http://localhost:3000 npx electron .
+   ```
+
+---
+
+### Setup on Windows (Windows 10 / 11 PowerShell)
+
+1. **Install prerequisites**:
+   - Install **Node.js 22 LTS** from `https://nodejs.org` (or `winget install OpenJS.NodeJS.LTS`).
+   - Install **Python 3.11+** from `https://python.org` (check **"Add python.exe to PATH"**).
+   - **Important for Python plugins on Windows**: `electron/main/pluginHost.ts` spawns the command `python3`. Verify `python3 --version` works in PowerShell. If only `python` exists, either enable the Windows App Execution Alias for `python3` or copy/symlink `python.exe` to `python3.exe` inside your Python installation folder.
+
+2. **Install dependencies**:
+   ```powershell
+   npm install
+   ```
+
+3. **Create `.env`**:
+   ```powershell
+   Copy-Item .env.example .env
+   notepad .env
+   ```
+
+4. **Run in Web / Express Preview Mode**:
+   ```powershell
+   npm run dev
+   ```
+   Open `http://localhost:3000`.
+
+5. **Run as a Native Electron Desktop App**:
+   ```powershell
+   npm install -D electron electron-builder
+   npm run build
+   npm run build:electron
+   npx electron .
+   ```
+
+   To run Electron against the live Vite dev server in PowerShell:
+   ```powershell
+   # Terminal 1
+   npx vite --port 3000
+
+   # Terminal 2
+   npm run build:electron
+   $env:VITE_DEV_SERVER_URL="http://localhost:3000"
+   npx electron .
+   ```
+
+### NPM Scripts Reference
+| Command | Action | Notes |
+| --- | --- | --- |
+| `npm run dev` | `tsx server.ts` | Starts Express + Vite middleware on port `3000`. |
+| `npm run build` | `vite build` | Bundles React renderer into `dist/` and copies `src/assets`. |
+| `npm run build:electron` | `tsc -p electron/tsconfig.json` | Compiles Electron Main, Preload, and IPC contracts into `dist-electron/`. |
+| `npm run lint` | `tsc --noEmit && tsc -p electron/tsconfig.json --noEmit` | Type-checks both renderer and Electron projects. |
+| `npm start` | `node server.ts` | Production Express server (`NODE_ENV=production`). |
+| `npm run clean` | `rm -rf dist dist-electron server.js` | Cleans build artifacts (on Windows PowerShell: `Remove-Item -Recurse -Force dist, dist-electron`). |
+
+---
+
+## 2. Debugging Guide
+
+### 2.1 Type-Checking Both Compilation Targets
+VectorForge uses two separate TypeScript configs:
+- `tsconfig.json` (`bundler` resolution for React/Vite renderer + `server.ts`)
+- `electron/tsconfig.json` (`NodeNext` resolution emitting `.js` into `dist-electron/`)
+
+Run both checks together:
+```bash
+npm run lint
+```
+
+### 2.2 Debugging the Renderer & Web Preview (`server.ts`)
+- Open Browser DevTools (`F12` / `Ctrl+Shift+I` on Linux/Windows, `Cmd+Opt+I` on macOS).
+- Inspect Zustand stores live by temporarily logging or attaching `useProjectStore.getState()` / `useWorkspaceStore.getState()` / `usePluginStore.getState()`.
+- Check `/api/health` (`http://localhost:3000/api/health`) to verify `hasGeminiKey: true` and Express availability.
+- Watch the terminal running `npm run dev` for `[/api/ai/*]` server errors.
+
+### 2.3 Debugging Electron Main Process & Preload IPC
+1. Build Electron sources first:
+   ```bash
+   npm run build:electron
+   ```
+2. Start Electron with the Node inspector attached to the Main process:
+   ```bash
+   npx electron --inspect=5858 .
+   ```
+   Open `chrome://inspect` in Chrome/Edge and click **inspect** under `electron` to set breakpoints inside `electron/main/ipcHandlers.ts`, `aiService.ts`, or `pluginHost.ts`.
+3. To open Chromium DevTools automatically inside the Electron window during development, add `win.webContents.openDevTools({ mode: "detach" });` inside `electron/main/windowManager.ts`.
+4. **VS Code `.vscode/launch.json` example** (attach Main + Renderer):
+   ```json
+   {
+     "version": "0.2.0",
+     "configurations": [
+       {
+         "name": "Debug Electron Main",
+         "type": "node",
+         "request": "launch",
+         "runtimeExecutable": "${workspaceFolder}/node_modules/.bin/electron",
+         "runtimeArgs": ["."],
+         "preLaunchTask": "npm: build:electron",
+         "outFiles": ["${workspaceFolder}/dist-electron/**/*.js"],
+         "env": { "VITE_DEV_SERVER_URL": "http://localhost:3000" }
+       }
+     ]
+   }
+   ```
+
+### 2.4 Debugging Web Workers (`processingWorker.ts`)
+- In Chrome/Electron DevTools → **Sources** → **Threads**, select the dedicated worker thread to inspect breakpoints inside `src/renderer/features/raster/workers/processingWorker.ts`.
+
+### 2.5 Debugging Python Plugins Directly (CLI Smoke Test)
+Because `electron/main/pluginHost.ts` communicates over `stdin`/`stdout` JSON, you can test any Python plugin outside Electron before launching the app:
+
+- **Linux**:
+  ```bash
+  echo '{"inputs":{"vector":{"width":512,"height":512,"paths":[]}},"params":{"padding":12}}' \
+    | python3 ~/.vectorforge/plugins/acme.py_clean_paths/node.py
+  ```
+- **Windows (PowerShell)**:
+  ```powershell
+  '{"inputs":{"vector":{"width":512,"height":512,"paths":[]}},"params":{"padding":12}}' | `
+    python3 "$env:USERPROFILE\.vectorforge\plugins\acme.py_clean_paths\node.py"
+  ```
+Verify it exits with status `0` and prints valid single-JSON-object output to `stdout` (write any debug logs to `sys.stderr`, never `print()` to `stdout`).
+
+---
+
+## 3. How to Add New Python Components (Plugins)
+
+VectorForge treats Python components as first-class graph nodes executed by `electron/main/pluginHost.ts` when running in Electron Desktop mode.
+
+### 3.1 Plugin Directory Layout
+Plugins are discovered automatically on startup from the user's home plugins folder:
+- **Linux**: `~/.vectorforge/plugins/<plugin-id>/`
+- **Windows**: `%USERPROFILE%\.vectorforge\plugins\<plugin-id>\`
+
+> **Critical Naming Rule**: The folder name **must exactly match** the sanitized `id` field in `plugin.vforge.json` (allowed characters: `a-z`, `A-Z`, `0-9`, `.`, `_`, `-`). `pluginHost.ts` resolves `path.resolve(pluginsDir, safePluginId, entrypoint)` and blocks any path traversal outside the plugins directory.
+
+Example folder layout:
+```text
+~/.vectorforge/plugins/acme.py_path_cleaner/
+├── plugin.vforge.json
+└── node.py
+```
+
+### 3.2 Manifest Schema (`plugin.vforge.json`)
+`usePluginStore` validates `sdkVersion` against `CORE_SDK_VERSION = "1.2.0"` (major version `1` required). Any parameters defined in `parameters[]` automatically generate UI sliders, numbers, dropdowns, checkboxes, color pickers, or text inputs inside the right-hand **Properties Panel**.
+
+```json
+{
+  "id": "acme.py_path_cleaner",
+  "name": "Python Path Cleaner",
+  "description": "Filters small vector paths and normalizes stroke widths using Python.",
+  "author": "Your Name",
+  "category": "Vector",
+  "version": "1.0.0",
+  "sdkVersion": "1.2.0",
+  "runtime": "python-spec",
+  "entrypoint": "node.py",
+  "inputs": [
+    { "id": "vector", "name": "VectorDocument", "dataType": "VectorDocument" }
+  ],
+  "outputs": [
+    { "id": "vector", "name": "VectorDocument", "dataType": "VectorDocument" }
+  ],
+  "parameters": [
+    {
+      "key": "minArea",
+      "label": "Min Path Area",
+      "type": "slider",
+      "min": 0,
+      "max": 500,
+      "step": 5,
+      "defaultValue": 40
+    },
+    {
+      "key": "forceStrokeWidth",
+      "label": "Stroke Width (px)",
+      "type": "number",
+      "min": 0.5,
+      "max": 10,
+      "step": 0.5,
+      "defaultValue": 1.5
+    }
+  ]
+}
+```
+
+### 3.3 Python Stdin/Stdout JSON Contract (`node.py`)
+When a graph executes a `"python-spec"` node (`src/renderer/features/graph/engine/graphExecutor.ts`), Electron spawns `python3 <entrypoint>` with a **15-second timeout** and pipes:
+- **`stdin`**: `{"inputs": {"vector": <VectorDocumentData | null>}, "params": {<key>: <value>}}`
+- **`stdout`**: JSON object keyed by the plugin's declared output port IDs (e.g., `{"vector": <VectorDocumentData>}`).
+- **`stderr`**: Any diagnostic errors (surfaced on the graph node card if exit code != `0`).
+
+Example `node.py`:
+```python
+import json
+import sys
+
+
+def main():
+    try:
+        payload = json.load(sys.stdin)
+    except Exception as exc:
+        sys.stderr.write(f"Invalid JSON input: {exc}\n")
+        sys.exit(1)
+
+    inputs = payload.get("inputs") or {}
+    params = payload.get("params") or {}
+    doc = inputs.get("vector")
+
+    if not doc:
+        print(json.dumps({}))
+        return
+
+    min_area = float(params.get("minArea", 40))
+    stroke_width = float(params.get("forceStrokeWidth", 1.5))
+
+    kept_paths = []
+    total_anchors = 0
+    for path in doc.get("paths", []):
+        if float(path.get("area", 0)) >= min_area:
+            updated = dict(path)
+            updated["strokeWidth"] = stroke_width
+            kept_paths.append(updated)
+            total_anchors += len(updated.get("points", []))
+
+    doc["paths"] = kept_paths
+    doc["totalAnchors"] = total_anchors
+
+    # Write ONLY the final JSON result to stdout
+    print(json.dumps({"vector": doc}))
+
+
+if __name__ == "__main__":
+    main()
+```
+
+### 3.4 Using & Extending Python Components
+1. Place `plugin.vforge.json` and `node.py` in `~/.vectorforge/plugins/acme.py_path_cleaner/` (or `%USERPROFILE%\.vectorforge\plugins\acme.py_path_cleaner\` on Windows).
+2. Launch VectorForge in Electron (`npx electron .`). `usePluginStore.discoverDesktopPlugins()` loads the manifest at startup.
+3. Open **Plugins** in the top bar to confirm it is **Enabled** and **Compatible**.
+4. In the bottom **Node Graph**, click **+ Add Node**, pick **Python Path Cleaner**, wire a `VectorDocument` cable into its input socket, and wire its output socket to **Export** (or downstream vector nodes).
+
+> **Note on Raster Inputs & Built-in Python Packages**: If your Python script needs `numpy`, `opencv-python`, `shapely`, or `svgpathtools`, install them into the `python3` environment (or point `pluginHost.ts` at a dedicated virtualenv Python binary). To also pass `RasterImage` buffers to Python plugins, serialize `inImg` via `imageDataToDataUrl(inImg)` inside the `python-spec` branch in `src/renderer/features/graph/engine/graphExecutor.ts`.
+
+---
+
+## 4. User Functionalities & Studio Guide
+
+### 4.1 Top Bar & Project Management (`TopBar`)
+- **Sample Projects**: Switch instantly between bundled demo workspaces (`Knight & Castle Scene` and `Summit Dynamics Emblem`).
+- **Import Image**: Load any PNG/JPG/WebP/SVG raster artwork as a new root `ImageNode`.
+- **Open / Save `.vforge`**: Persist or restore complete projects (image hierarchy, vector paths, per-node processing graphs, operation history, and export settings). Uses native OS file dialogs in Electron and file upload/download in web browsers.
+- **Light / Dark Theme Switcher**: Toggle VS Code-inspired Dark and Light studio themes (`data-theme="dark" | "light"`).
+- **Plugins & Architecture Modals**: Manage/author plugins or browse the 23-part internal engineering specification (with Markdown export).
+- **Export SVG**: Export the composed or active region vector artwork as a clean `<svg>` file tailored to your selected fabrication target.
+
+### 4.2 Left Panel: Project Explorer (`ProjectExplorer`)
+- **Image Tree**:
+  - View the hierarchical decomposition of regions (`Original Image` → child regions → nested sub-regions).
+  - Double-click any node to rename it inline.
+  - Toggle visibility (`Eye`), expand/collapse subtrees, or spawn quick inset child regions.
+  - **Merge Into Parent**: Fold a child node's work back into its parent and record the action in history.
+- **Vector Tree**:
+  - Inspect linked vector nodes 1:1 alongside raster regions, view path/anchor counts, and toggle **Raster Link Lock** (`linkedToRaster`).
+- **View Scope**: Switch between `Region` (isolated selected node), `Subtree` (selected node + descendants), and `All` (full composition).
+
+### 4.3 Center Viewport: Studio Canvas (`StudioCanvas`)
+- **4 Viewport Modes**:
+  - `Raster`: Live processed raster preview after graph execution.
+  - `Vector`: Clean traced vector paths.
+  - `Overlay`: Semi-transparent raster underlay (`35%`) + crisp vector overlay (`88%`) for visual fidelity checks.
+  - `Composite`: Full composed scene across visible tree nodes.
+- **4 Interactive Tools**:
+  - **Pan / Select**: Mouse-wheel zoom (`0.25x`–`5x`), drag-pan, reset view, and click regions.
+  - **Subdivide Crop**: Draw a marquee rectangle directly on the canvas to carve out a new child `ImageNode` + linked `VectorNode`.
+  - **Bezier Nodes**: Click any vector path to reveal cubic Bézier anchors and tangent handles (`inHandle` / `outHandle`); drag points/handles to reshape geometry or delete individual anchors. Manual edits automatically protect the vector node from being overwritten on the next raster re-run until re-linked.
+  - **Magic Wand**: Click any pixel to generate a flood-fill `SelectionMask` node (`seedX`, `seedY`, `tolerance`) and preview coverage bounds.
+
+### 4.4 Right Panel: Inspector & AI Tools (`PropertiesPanel`)
+- **Params**: Dynamic inspector controls generated from the selected Processing Graph node's parameter schema + a **32-bin RGB & Luminance Histogram** and per-node execution duration.
+- **Vector & Export**:
+  - Quick-switch vectorisation algorithms: **Outline**, **Centreline**, **Polygon**, **Blueprint**, and **Map**.
+  - Fabrication target profiles: **Web**, **Laser Cutting**, **CNC**, **Embroidery**, **Game Assets**, and **General**.
+  - Toggle **Hairline / Stroke Only** mode, inspect or toggle individual vector paths, and export the active region's SVG.
+- **Gemini AI Tools** (requires `GEMINI_API_KEY`):
+  - **Detect Regions**: Analyzes the active image region with `gemini-4-hydrogen` and spawns named, bounding-boxed child nodes with recommended tracing methods.
+  - **Prompt Workflow**: Natural-language workflow assistant (e.g., *"Prepare crisp single-line paths for laser cutting and separate the emblem badge"*). Updates graph parameters, inserts/disables nodes, sets export profiles, and proposes sub-regions.
+  - **Optimize SVG**: Recommends ideal `simplifyTolerance`, `minPathArea`, `smoothIterations`, `strokeOnly`, and color count for the chosen fabrication profile.
+- **History & Meta**: Displays normalized bounding coordinates, tags, detected category, and timestamped `OperationHistoryEntry[]` audit logs.
+
+### 4.5 Bottom Panel: Processing Graph (`NodeGraphWorkspace`)
+- **Typed ComfyUI-Style DAG**: Color-coded input/output sockets across 10 typed ports (`RasterImage`, `VectorDocument`, `VectorPath`, `SelectionMask`, `ProjectNode`, `Metadata`, `Text`, `Prompt`, `AIResult`, `File`).
+- **Interactive Graph Editing**:
+  - Pan the graph canvas and drag node cards freely.
+  - Drag from an output socket to any type-compatible input socket to connect cubic Bézier cables (replacing any prior wire on that input port); click any cable to disconnect it.
+  - **Bypass / Disable**, **Duplicate**, or **Delete** individual nodes non-destructively.
+  - **+ Add Node**: Insert any built-in, custom JavaScript, or Python plugin node.
+- **Live JS Plugin Authoring (`PluginManagerModal`)**: Write custom `function process(inputs, params)` JavaScript pixel/vector filters directly in the UI and hot-register them into the Node Graph palette immediately.
+
+---
+
+## 5. Repository Structure
 
 ```text
 /
-├── index.html                        # Entry HTML; loads Plus Jakarta Sans, DM Sans, JetBrains Mono
-├── metadata.json                     # App metadata & capability declarations
-├── package.json                      # Scripts & dependencies
-├── server.ts                         # Express server, Vite middleware, and Gemini /api/ai/* endpoints
-├── tsconfig.json                     # TS config (ES2022, react-jsx, @/* path alias)
-├── vite.config.ts                    # Vite + Tailwind plugin + custom src/assets build copy plugin
-├── .env.example                      # Environment variable template
+├── index.html                                # Electron-ready CSP HTML mounting /src/renderer/main.tsx
+├── package.json                              # Minimal runtime deps (React, Zustand, Lucide, Express, @google/genai)
+├── tsconfig.json                             # Renderer TS config with @/*, @renderer/*, @features/*, @stores/* aliases
+├── vite.config.ts                            # Vite 8 + CSS Modules (camelCaseOnly) + relative base ('./')
+├── server.ts                                 # Express fallback server & /api/ai/* gateway for web preview
+├── electron/
+│   ├── tsconfig.json                         # NodeNext compilation target for Electron Main & Preload
+│   ├── types/electron.d.ts                   # Ambient Electron type declarations
+│   ├── shared/
+│   │   └── ipcChannels.ts                    # Typed IPC channel names & VectorForgeDesktopAPI interface
+│   ├── preload/
+│   │   └── index.ts                          # contextBridge exposing window.vectorforge
+│   └── main/
+│       ├── index.ts                          # App lifecycle bootstrapping
+│       ├── windowManager.ts                  # Sandboxed BrowserWindow creation & external URL guard
+│       ├── ipcHandlers.ts                    # Sender-frame verified ipcMain handlers (dialogs, AI, plugins)
+│       ├── aiService.ts                      # Main-process Gemini Interactions API client (gemini-4-hydrogen)
+│       └── pluginHost.ts                     # ~/.vectorforge/plugins scanner & isolated Python subprocess runner
 └── src/
-    ├── main.tsx                      # React root mount
-    ├── index.css                     # Tailwind v4 @import, studio dark tokens, grid/checkerboard CSS
-    ├── App.tsx                       # Root studio state orchestrator, persistence, and panel wiring
-    ├── types/
-    │   └── vectorforge.ts            # Canonical TypeScript domain model & typed socket colors
-    ├── engine/
-    │   ├── imageProcessing.ts        # Pixel-level raster filters, contour/centreline tracing, Bézier math, SVG export
-    │   ├── pluginRegistry.ts         # Plugin SDK manifest catalog, port validator, custom JS sandbox runner
-    │   └── graphExecutor.ts          # Topological DAG evaluator for ProcessingGraph instances
-    ├── data/
-    │   ├── defaultProject.ts         # Built-in sample artworks, standard 7-node graph, project factories
-    │   └── architectureDocs.ts       # Structured 23-part engineering specification viewed in ArchitectureModal
-    ├── components/
-    │   ├── TopBar.tsx                # 3-zone header: samples, image/project import, .vforge save, modals, SVG export
-    │   ├── ProjectExplorer.tsx       # Left panel: recursive Image Tree, linked Vector Tree, scope selector
-    │   ├── StudioCanvas.tsx          # Center panel: Raster/Vector/Overlay/Composite viewport, crop & Bézier tools
-    │   ├── PropertiesPanel.tsx       # Right panel: Node params, histogram, vector/export profiles, Gemini AI, history
-    │   ├── NodeGraphWorkspace.tsx    # Bottom panel: ComfyUI-style draggable node graph & Bezier cable wiring
-    │   ├── PluginManagerModal.tsx    # Plugin Manager + live JavaScript SDK plugin creator
-    │   └── ArchitectureModal.tsx     # Searchable reader & Markdown exporter for the 23 architecture deliverables
-    └── assets/
-        └── images/                   # Bundled sample artwork JPEGs
+    ├── assets/images/                        # Bundled sample artwork JPEGs
+    └── renderer/
+        ├── main.tsx                          # React 19 entry point
+        ├── App.tsx & App.module.css          # 4-panel desktop studio shell
+        ├── styles/
+        │   ├── variables.css                 # VS Code-inspired spacing, font, radius, elevation tokens
+        │   ├── global.css                    # Reset, scrollbars, base input/button defaults
+        │   └── themes/
+        │       ├── dark.css                  # [data-theme="dark"] palette tokens
+        │       └── light.css                 # [data-theme="light"] palette tokens
+        ├── stores/
+        │   ├── useProjectStore.ts            # Persistent VForgeProject state, tree/graph/vector mutations
+        │   ├── useWorkspaceStore.ts          # High-frequency canvas pan/zoom, active tool, theme, execution cache
+        │   └── usePluginStore.ts             # Built-in, disk-discovered, and custom JS plugin registry
+        ├── shared/
+        │   ├── types/vectorforge.ts          # Canonical domain types & DATA_TYPE_COLORS
+        │   ├── lib/platformBridge.ts         # Unified bridge routing to window.vectorforge OR web APIs
+        │   └── components/Button/            # Shared CSS-Module Button primitive
+        ├── data/
+        │   └── defaultProject.ts             # Sample projects & standard 7-node DAG factory
+        └── features/
+            ├── project/                      # TopBar, ProjectExplorer, projectPersistence
+            ├── canvas/                       # StudioCanvas (Raster/Vector/Overlay/Composite + Bezier editor)
+            ├── raster/                       # rasterFilters.ts + processingWorker.ts (Web Worker)
+            ├── vector/                       # bezierMath.ts, vectorisation.ts, svgSerializer.ts
+            ├── graph/                        # NodeGraphWorkspace + graphExecutor.ts
+            ├── plugins/                      # PluginManagerModal + pluginRegistry.ts
+            ├── ai/                           # PropertiesPanel + aiClient.ts
+            └── architecture/                 # ArchitectureModal + architectureDocs.ts
 ```
 
 ---
 
-## 3. Core Architecture & Mental Model
+## 6. Electron Architecture, IPC & Security
 
-VectorForge is built around three synchronized structures:
-
-1. **Image Tree (`imageNodes`)**:
-   - A recursive spatial hierarchy starting from `rootImageNodeId` (`"img-root"`).
-   - Every child `ImageNode` stores a normalized bounding rectangle (`bounds: NormalizedRect` in `0..1` root-artwork coordinates) and a cropped `sourceImageUrl` (`data:image/png;base64,...`).
-   - Users can subdivide any node infinitely (via canvas marquee drag, quick inset split, Magic Wand, or Gemini object detection) and merge child nodes back into their parent.
-
-2. **Vector Tree (`vectorNodes`)**:
-   - Mirrors the Image Tree 1:1 via `imageNode.vectorNodeId <-> vectorNode.imageNodeId`.
-   - When `vectorNode.linkedToRaster === true`, re-running an `ImageNode`'s Processing Graph automatically overwrites `vectorNode.document` with the newly traced `VectorDocumentData`.
-   - When a user manually drags Bézier anchors/handles on the canvas (`StudioCanvas`) or toggles the link lock off in `ProjectExplorer`, `linkedToRaster` flips to `false` so manual vector edits are preserved against upstream raster updates until re-linked.
-
-3. **Processing Graph (`imageNode.graph`)**:
-   - Every `ImageNode` owns its own independent ComfyUI-style `ProcessingGraph` (`nodes: GraphNode[]`, `edges: GraphEdge[]`).
-   - Default pipeline created by `createStandardProcessingGraph`:
-     `Region Image (raster.input)` → `Contrast (raster.contrast)` → `Denoise (raster.denoise)` → `Color Reduction (raster.quantize)` → `Trace SVG (vector.trace_svg)` → `Bezier Simplify (vector.simplify)` → `Export (utility.export)`.
+- **Process Isolation**: `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`, `webSecurity: true`.
+- **Origin Validation**: `ipcHandlers.ts` inspects `event.senderFrame.url` on every `ipcMain.handle` call, permitting only `file://` bundles or localhost dev URLs.
+- **Navigation Guards**: `windowManager.ts` cancels unexpected navigations and opens only `https://` external URLs via `shell.openExternal`.
+- **Dual Runtime Bridge (`src/renderer/shared/lib/platformBridge.ts`)**:
+  - **In Electron**: Routes file dialogs (`dialog:*`), Gemini AI requests (`ai:*`), and local plugin scanning/Python execution (`plugins:*`) through `window.vectorforge`.
+  - **In Web Preview**: Falls back transparently to browser `<input type="file">` / Blob downloads and `/api/ai/*` Express endpoints.
 
 ---
 
-## 4. Domain Model & State Management
+## 7. CSS Token System & State Management
 
-All types are defined in `src/types/vectorforge.ts`.
+### 7.1 CSS Modules & Themes (Zero Tailwind)
+- `src/renderer/styles/variables.css`: Typography (`Plus Jakarta Sans`, `DM Sans`, `JetBrains Mono`), spacing scale, border radii, z-index layers.
+- `src/renderer/styles/themes/dark.css` & `light.css`: Semantic surface, text, border, and accent tokens toggled via `document.documentElement.dataset.theme`.
+- Every component owns a scoped `*.module.css` file compiled with `localsConvention: 'camelCaseOnly'`.
 
-### Key Data Structures
-- **`VForgeProject`**: Root serializable project object (saved/loaded as `.vforge` JSON in the web studio, and auto-persisted to `localStorage` under `vectorforge_active_project_v1`).
-- **`ImageNode`**:
-  - `bounds`: `{ x, y, width, height }` normalized `[0..1]` relative to the root artwork.
-  - `sourceImageUrl`: Pre-cropped PNG data URL (`maxDim` 720px for root, 480px for children).
-  - `graph`: Independent `ProcessingGraph`.
-  - `history`: Append-only `OperationHistoryEntry[]`.
-- **`VectorDocumentData`**:
-  - `paths: VectorPathEntity[]` where each path has `points: BezierPoint[]` (`x`, `y`, `inHandle`, `outHandle`, `isCorner`), `closed`, `fill`, `stroke`, `strokeWidth`, `area`, `visible`.
-- **`GraphExecutionSnapshot`** (ephemeral state in `App.tsx`, **not** persisted in `.vforge`):
-  - Holds `nodeResults` (per-node `durationMs`, intermediate `imagePreviewUrl`, or `error`), `finalRaster` (with 32-bin RGB + luminance histogram), `finalVector`, and `finalMask`.
-
-### Coordinate Projection Note
-When creating a child region from a canvas crop in `StudioCanvas.tsx`:
-- If `scope === "single"`, the viewport displays only `selectedImageNode`, so the local drag rectangle `[0..1]` is projected into root space via:
-  ```ts
-  rootRect.x = parentBounds.x + localRect.x * parentBounds.width
-  ```
-- If `scope === "subtree"` or `"composite"`, the stage already represents the full root artwork (`0..1`), so `parentBounds` is `{ x: 0, y: 0, width: 1, height: 1 }`.
+### 7.2 Zustand Stores
+1. **`useProjectStore`**: Canonical serializable `VForgeProject`, Image Tree & Vector Tree mutations, Processing Graph edits, and `.vforge` persistence (`localStorage` auto-save in browser; native dialogs in Electron).
+2. **`useWorkspaceStore`**: Ephemeral high-frequency UI state (canvas tool, view mode, theme mode, selected graph node, zoom/pan, and `executionSnapshots`).
+3. **`usePluginStore`**: Built-in, `~/.vectorforge/plugins` IPC-discovered, and runtime JavaScript plugins.
 
 ---
 
-## 5. Processing Graph Engine
+## 8. Core Domain & Processing Engine
 
-Implemented in `src/engine/graphExecutor.ts` via `executeImageNodeGraph(imageNode, plugins)`.
-
-### Execution Lifecycle
-1. **Base Buffer**: Loads `imageNode.sourceImageUrl` into a working `ImageData` capped at `maxDim = 360` pixels for sub-50ms interactive responsiveness.
-2. **Topological Sort**: `topologicalSort` performs Kahn's algorithm over `graph.nodes` and `graph.edges`. Disconnected nodes are appended at the end so they don't get dropped.
-3. **Input Resolution**: For each node, incoming edges populate `inputs[edge.targetPortId]` from upstream `portOutputs`. If a node has no connected raster/vector input, the engine falls back to `lastRaster` / `lastVector` so partial graphs remain resilient.
-4. **Bypass / Disabled Nodes**: If `gNode.disabled === true` or `plugins[gNode.pluginId]?.enabled === false`, the node passes through `inputs.image` or `inputs.vector` untouched (`durationMs: 0`).
-5. **Output Caching & Histograms**: Every `ImageData` output is converted to a preview data URL (`imagePreviewUrl`), and at the end of the graph `computeHistogram(lastRaster)` computes the 32-bin histogram for the Inspector.
-
-### Wiring Rules (`App.tsx` & `NodeGraphWorkspace.tsx`)
-- Connections are validated by `canConnectPorts(sourceType, targetType)` (strict equality of `DataType`).
-- Each target input port accepts one incoming edge; connecting a new wire to an occupied target input port automatically replaces the previous edge on that port.
-- Clicking any wire on the graph canvas deletes that edge.
+1. **Image Tree (`imageNodes`)**: Recursive spatial hierarchy starting at `rootImageNodeId`. Child nodes store normalized `[0..1]` root-relative bounding boxes (`NormalizedRect`) and cropped `sourceImageUrl` buffers.
+2. **Vector Tree (`vectorNodes`)**: Synchronized 1:1 with `imageNodes`. When `linkedToRaster === true`, graph re-execution updates `vectorNode.document`; manual Bézier edits flip `linkedToRaster = false` to preserve hand-tuned curves.
+3. **Processing Graph (`imageNode.graph`)**: Topological Kahn's algorithm execution (`graphExecutor.ts`) across raster filters (`rasterFilters.ts` + Web Worker `processingWorker.ts`), vectorisation (`outline`, `centreline`, `polygon`, `blueprint`, `map` in `vectorisation.ts`), and post-trace operators (`simplify`, `smooth`, `cleanup`, `offset`, `svgSerializer.ts`).
 
 ---
 
-## 6. Raster & Vectorisation Algorithms
+## 9. Developer & Agent Notes
 
-Implemented purely in TypeScript/Canvas2D inside `src/engine/imageProcessing.ts` (zero external native dependencies required in the browser).
-
-### Raster Filters
-- `applyContrastBrightness(src, contrast, brightness)`
-- `applyLevelsGamma(src, blackPoint, whitePoint, gamma)`
-- `applyBoxBlur(src, radius)` (separable horizontal + vertical pass, radius `0..6`)
-- `applySharpen(src, amount)` (unsharp mask using 1px blur residual)
-- `applyDenoise(src, strength)` (3×3 edge-preserving bilateral-style luminance/color distance threshold)
-- `applyThreshold(src, threshold, invert)` (BT.601 luminance binarization)
-- `applyColorQuantization(src, colorsCount)` (sampled deterministic-init K-Means, 5 iterations, `2..16` colors)
-- `applySobelEdgeDetect(src, sensitivity)` (3×3 Sobel $G_x / G_y$ magnitude)
-- `applyBackgroundRemoval(src, tolerance)` (4-corner background color estimation + feathered alpha keying)
-- `createSelectionMaskFromMagicWand(src, seedXNorm, seedYNorm, tolerance)` (BFS flood fill returning amber mask preview + tight `NormalizedRect` bounds)
-
-### Vectorisation Pipeline (`traceVectorDocument`)
-Supports 5 algorithmic modes (plus AI-assisted configuration):
-- **`outline` / `polygon` / `map`**:
-  1. Downsamples working image to ~100–200px based on `detail` (`1..10`) and projects coordinates back to `targetWidth × targetHeight`.
-  2. Quantizes colors (`5` for `polygon`, `6` for `outline`, `7` for `map`).
-  3. Heuristic background filter: skips the most frequent color if it covers `> 34%` of the region and has luminance `> 205`.
-  4. Extracts closed outer contours per color bucket via directed boundary edge walking (`extractBinaryContours`).
-  5. Discards micro-regions (`area < 28`), simplifies vertices with Ramer-Douglas-Peucker (`rdpSimplify`), and fits smooth cubic Bézier handles (`fitBezierPoints` with `tension = 0` for `polygon`, `0.35` for `map`, `0.52` for `outline`).
-  6. Sorts paths descending by area so larger background shapes render behind smaller foreground details.
-- **`centreline` / `blueprint`**:
-  1. `blueprint` first runs `applySobelEdgeDetect` and inverts edges; `centreline` thresholds dark strokes (`l < 140`).
-  2. Applies 2 morphological thinning passes (Zhang-Suen transition rules) in `traceCentrelinePaths`.
-  3. Chains 8-connected skeleton pixels into open polylines, simplifies via RDP, and outputs open stroked paths (`fill: "none"`).
-
-### Post-Trace Vector Operators
-- `simplifyVectorDocument(doc, tolerance)`
-- `smoothVectorDocument(doc, iterations, tension)` (Chaikin corner cutting + Bézier tangent fitting)
-- `cleanupVectorDocument(doc, minArea)`
-- `offsetVectorDocument(doc, offsetPx)` (centroid-radial contour expansion/contraction)
-- `serializeVectorDocumentToSvg(doc, strokeOnly, title)` (emits standard `<svg>` with `<path id data-name d fill stroke stroke-width opacity />`)
-
----
-
-## 7. Plugin Architecture & Multi-Runtime SDK
-
-Defined in `src/engine/pluginRegistry.ts` and exposed in the UI via `src/components/PluginManagerModal.tsx`.
-
-### Typed Socket System (`DataType`)
-`DATA_TYPE_COLORS` maps each port type to a distinct cable/socket color:
-- `RasterImage` (`#3B82F6`)
-- `VectorDocument` (`#10B981`)
-- `VectorPath` (`#34D399`)
-- `SelectionMask` (`#F59E0B`)
-- `ProjectNode` (`#8B5CF6`)
-- `Metadata` (`#94A3B8`)
-- `Text` (`#38BDF8`)
-- `Prompt` (`#EC4899`)
-- `AIResult` (`#A855F7`)
-- `File` (`#64748B`)
-
-### Plugin Manifest Contract (`PluginManifest`)
-Every node (built-in or third-party) uses the same manifest interface:
-```ts
-interface PluginManifest {
-  id: string;
-  name: string;
-  description: string;
-  author: string;
-  category: "Raster" | "Vector" | "Selection" | "AI" | "Utility";
-  version: string;
-  sdkVersion: string; // Validated against CORE_SDK_VERSION = "1.2.0" (major version must be 1)
-  runtime: "builtin" | "javascript" | "python-spec" | "wasm-spec";
-  inputs: PortDefinition[];
-  outputs: PortDefinition[];
-  parameters: PluginParameterSchema[]; // Auto-generates UI controls in PropertiesPanel
-  enabled: boolean;
-  compatible: boolean;
-  compatibilityNote?: string;
-  customCode?: string;
-}
-```
-
-### Runtime Execution Behavior
-| Runtime | Where Executed | Behavior in Current Codebase |
-| --- | --- | --- |
-| `"builtin"` | `src/engine/graphExecutor.ts` | Dispatched by `gNode.pluginId` in the `switch` statement inside `executeImageNodeGraph`. |
-| `"javascript"` | `executeCustomJsPlugin` (`pluginRegistry.ts`) | Hot-compiled in-browser via `new Function("inputs", "params", ...)` with `"use strict"`. Expects `function process(inputs, params)` returning `{ image }` or `{ vector }`. Includes `community.blueprint_tint` as a live example, and users can write & install new JS plugins in `PluginManagerModal`. |
-| `"python-spec"` / `"wasm-spec"` | Spec manifest (e.g. `community.py_svg_packer`) | Represents desktop sidecar / WASI plugin contracts (`OpenCV`, `Shapely`, `Potrace`). In this browser-hosted build, `validatePluginCompatibility` validates their SDK version and `graphExecutor.ts` gracefully passes upstream `vector` or `image` data through (`default` branch) so graphs referencing them remain runnable without errors. |
-
-### How to Add a New Built-In Node
-1. Add a `PluginManifest` entry to `BUILTIN_PLUGINS` in `src/engine/pluginRegistry.ts`.
-2. Add its execution case in `switch (gNode.pluginId)` inside `src/engine/graphExecutor.ts`.
-3. `NodeGraphWorkspace` (Add Node menu) and `PropertiesPanel` (slider/select/boolean/color/text controls) will pick it up automatically.
-
-### How to Create a Custom JS Plugin at Runtime
-Open **Plugins → Write & Install Custom JS Plugin** in the UI and define:
-```js
-function process({ image }, params) {
-  const out = new ImageData(image.width, image.height);
-  // mutate out.data ...
-  return { image: out };
-}
-```
-Wait-free hot registration immediately adds it to the **Add Node** menu in `NodeGraphWorkspace`.
-
----
-
-## 8. Backend Server & Gemini AI API Contracts
-
-`server.ts` runs Express on `0.0.0.0:3000`. All `@google/genai` calls are strictly server-side using:
-```ts
-const ai = new GoogleGenAI({
-  apiKey: process.env.GEMINI_API_KEY,
-  httpOptions: { headers: { "User-Agent": "aistudio-build" } },
-});
-```
-All endpoints use `ai.interactions.create` with `model: "gemini-4-hydrogen"`, `store: false`, and strict JSON Schema `response_format`.
-
-### Endpoints
-
-1. **`GET /api/health`**
-   - Returns `{ ok: true, hasGeminiKey: boolean }`.
-
-2. **`POST /api/ai/detect-regions`**
-   - **Body**: `{ imageDataUrl: string, parentName?: string, existingChildren?: string[] }`
-   - **Response**:
-     ```json
-     {
-       "strategySummary": "string",
-       "regions": [
-         {
-           "name": "string",
-           "category": "string",
-           "x": 0.1, "y": 0.1, "width": 0.3, "height": 0.4,
-           "suggestedVectorMethod": "outline | centreline | polygon | blueprint | map",
-           "rationale": "string"
-         }
-       ]
-     }
-     ```
-   - **Frontend consumer**: `PropertiesPanel.tsx` → `onApplyDetectedRegions` in `App.tsx`, which maps region-relative coordinates to root coordinates and spawns child `ImageNode` + `VectorNode` pairs.
-
-3. **`POST /api/ai/prompt-workflow`**
-   - **Body**: `{ prompt: string, imageDataUrl?: string, activeNodeName?: string, treeSummary?: string, currentGraphNodes?: Array<{ id, pluginId, label }> }`
-   - **Response**: `{ explanation, targetProfile, vectorMethod, graphAdjustments: [{ pluginId, action, paramsJson, reason }], suggestedRegions: [{ name, x, y, width, height }], exportGuidelines: string[] }`
-   - **Frontend consumer**: `PropertiesPanel.tsx` → `onApplyAIWorkflowPlan` in `App.tsx`, which updates `exportSettings`, configures/enables/disables matching graph nodes, appends an `OperationHistoryEntry`, and creates suggested child regions.
-
-4. **`POST /api/ai/optimize-svg`**
-   - **Body**: `{ regionName?: string, pathCount?: number, totalAnchors?: number, targetProfile?: string, sampleColors?: string[] }`
-   - **Response**: `{ summary, simplifyTolerance, minPathArea, smoothIterations, strokeOnly, recommendedColors, checklist: string[] }`
-   - **Frontend consumer**: `PropertiesPanel.tsx` applies the returned values directly to `vector.simplify`, `raster.quantize`, and `exportSettings.strokeOnly`.
-
----
-
-## 9. UI Components Guide
-
-- **`TopBar.tsx`**: Sample artwork switcher (`Knight & Castle Scene` and `Summit Dynamics Emblem`), raster file upload (`Import Image`), `.vforge` JSON file load/save, **Plugins** modal trigger, **Architecture** modal trigger, and **Export SVG** CTA.
-- **`ProjectExplorer.tsx`** (Left, `272px`):
-  - Switches between **Image Tree** and **Vector Tree**.
-  - Controls `View Scope`: `Region` (selected node only), `Subtree` (selected node + descendants), `All` (full composition).
-  - Supports double-click inline rename, expand/collapse, visibility toggle, child subdivision, merge-back-into-parent (`handleMergeChildIntoParent`), and raster-vector link lock toggling.
-- **`StudioCanvas.tsx`** (Center, flex-1):
-  - 4 rendering modes: `Raster`, `Vector`, `Overlay` (35% raster + 88% vector), `Composite` (25% raster + stacked visible vector layers).
-  - 4 tools: `Pan / Select`, `Subdivide Crop` (drag bounding box), `Bezier Nodes` (click path → drag anchors or `inHandle`/`outHandle` control circles, delete anchor), `Magic Wand` (click pixel → creates/updates `selection.magic_wand` node).
-- **`PropertiesPanel.tsx`** (Right, `320px`):
-  - `Params`: Auto-renders controls for `selectedGraphNode` + 32-bin luminance histogram.
-  - `Vector`: Tracing method quick-switch, export target profiles (`Web`, `Laser Cutting`, `CNC`, `Embroidery`, `Game Assets`, `General`), hairline stroke-only toggle, per-path visibility list, region SVG download.
-  - `AI Tools`: Gemini object detection, SVG optimization, and natural-language workflow command prompt.
-  - `History`: Node ID, normalized bounds, tags, and timestamped operation history.
-- **`NodeGraphWorkspace.tsx`** (Bottom, `268px`):
-  - Pan canvas, drag nodes, drag typed output sockets to compatible input sockets, click wires to delete, toggle bypass (`Power`/`EyeOff`), duplicate, delete, search & add installed plugins, and trigger manual re-execution.
-- **`PluginManagerModal.tsx` & `ArchitectureModal.tsx`**:
-  - Plugin filtering/toggling/JS SDK authoring and searchable viewer + Markdown download for all 23 architectural specifications in `src/data/architectureDocs.ts`.
-
----
-
-## 10. Developer & Agent Gotchas
-
-- **Sample Image Assets in Production**: Sample images live in `src/assets/images/*.jpg` and are referenced by string URLs (`/src/assets/images/...`) in `src/data/defaultProject.ts`. Do **not** remove the `copy-unbundled-src-assets` plugin in `vite.config.ts`, or those URLs will 404 in `dist/` builds. Also never import `.jpg` files in `server.ts`.
-- **Single Input Wire Per Port**: `handleConnectEdge` in `App.tsx` intentionally replaces any existing edge targeting the same `(targetNodeId, targetPortId)` pair.
-- **Manual Bézier Edits Lock Auto-Trace**: Dragging any anchor or handle in `StudioCanvas` sets `vectorNode.linkedToRaster = false` so changing upstream sliders won't silently overwrite manual curve edits until the user re-clicks the link icon in the **Vector Tree**.
-- **`.vforge` Format**: In this web app, `.vforge` files are serialized as formatted JSON (`VForgeProject`) containing embedded base64 PNG region snapshots. See Deliverable #10 in `src/data/architectureDocs.ts` for the planned desktop ZIP container layout.
-- **No Unwired Python/WASM Execution in Browser**: `runtime: "python-spec"` plugins are schema-validated manifests that act as passthroughs in browser execution (`graphExecutor.ts`); real pixel/vector transforms run in TypeScript (`imageProcessing.ts`) or custom `"javascript"` plugins (`executeCustomJsPlugin`).
-- **`localStorage` Quota**: `App.tsx` wraps `localStorage.setItem(STORAGE_KEY, ...)` in a `try/catch` because importing very large high-resolution rasters may exceed browser `localStorage` limits without crashing the session.
+- **Sample Image Assets**: Sample images reside in `src/assets/images/*.jpg` and are referenced as `/src/assets/images/...` URLs. Keep the `copy-unbundled-src-assets` plugin in `vite.config.ts` so production `dist/` builds include them.
+- **Circular Store Imports**: `useProjectStore.ts` reads `usePluginStore.getState()` and `useWorkspaceStore.getState()` inside action bodies rather than top-level subscriptions to avoid circular module initialization.
+- **Electron Type Declarations**: `electron/types/electron.d.ts` provides typed Electron APIs so `npm run lint` and `npm run build:electron` pass even when the ~100 MB `electron` binary has not yet been installed in CI/sandbox environments.

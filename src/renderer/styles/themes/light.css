@@ -1,0 +1,35 @@
+/* High-Precision Daylight Studio Theme */
+[data-theme="light"] {
+  --vf-bg-app: #f3f5f8;
+  --vf-bg-surface: #ffffff;
+  --vf-bg-surface-alt: #f8fafc;
+  --vf-bg-elevated: #edf1f7;
+  --vf-bg-hover: #e2e8f0;
+  --vf-bg-active: rgba(37, 99, 235, 0.12);
+  --vf-bg-active-vector: rgba(5, 150, 105, 0.12);
+  --vf-bg-overlay: rgba(15, 23, 42, 0.5);
+
+  --vf-border-subtle: #e2e8f0;
+  --vf-border-default: #cbd5e1;
+  --vf-border-strong: #94a3b8;
+
+  --vf-text-primary: #0f172a;
+  --vf-text-secondary: #334155;
+  --vf-text-muted: #475569;
+  --vf-text-dim: #64748b;
+
+  --vf-accent-primary: #2563eb;
+  --vf-accent-primary-hover: #1d4ed8;
+  --vf-accent-vector: #059669;
+  --vf-accent-vector-hover: #047857;
+  --vf-accent-warning: #d97706;
+  --vf-accent-danger: #dc2626;
+  --vf-accent-danger-soft: rgba(220, 38, 38, 0.1);
+
+  --vf-grid-dot: rgba(15, 23, 42, 0.12);
+  --vf-checker-a: #ffffff;
+  --vf-checker-b: #e2e8f0;
+  --vf-scrollbar-thumb: #cbd5e1;
+  --vf-scrollbar-thumb-hover: #94a3b8;
+  --vf-shadow-elevated: 0 12px 28px rgba(15, 23, 42, 0.14);
+}

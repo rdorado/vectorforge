@@ -1,0 +1,114 @@
+.header {
+  height: var(--vf-topbar-height);
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--vf-border-default);
+  background-color: var(--vf-bg-surface);
+  padding: 0 var(--vf-space-4);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+}
+
+.brandZone {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.wordmark {
+  font-family: var(--vf-font-display);
+  font-size: var(--vf-text-lg);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--vf-text-primary);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.sep {
+  color: var(--vf-text-dim);
+  user-select: none;
+}
+
+.projectTitle {
+  font-size: var(--vf-text-sm);
+  color: var(--vf-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 220px;
+}
+
+.navZone {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  overflow-x: auto;
+  font-size: var(--vf-text-sm);
+  font-weight: 500;
+}
+
+.sampleGroup {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.sampleLabel {
+  color: var(--vf-text-dim);
+  font-size: var(--vf-text-sm);
+}
+
+.select {
+  background-color: var(--vf-bg-elevated);
+  border: 1px solid var(--vf-border-default);
+  border-radius: var(--vf-radius-sm);
+  padding: 4px 8px;
+  font-size: var(--vf-text-sm);
+  color: var(--vf-text-primary);
+}
+
+.select:focus {
+  outline: 1px solid var(--vf-accent-primary-hover);
+}
+
+.navBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: none;
+  padding: 4px 2px;
+  color: var(--vf-text-secondary);
+  font-size: var(--vf-text-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: color var(--vf-duration-fast) var(--vf-ease-out);
+}
+
+.navBtn:hover {
+  color: var(--vf-text-primary);
+}
+
+.navIcon {
+  width: 14px;
+  height: 14px;
+  color: var(--vf-text-muted);
+}
+
+.hiddenInput {
+  display: none;
+}
+
+.actionZone {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}

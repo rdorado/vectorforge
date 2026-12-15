@@ -1,0 +1,313 @@
+.panel {
+  width: var(--vf-sidebar-right-width);
+  flex-shrink: 0;
+  border-left: 1px solid var(--vf-border-default);
+  background-color: var(--vf-bg-surface);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.tabs {
+  padding: 8px;
+  border-bottom: 1px solid var(--vf-border-default);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+}
+
+.tabBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 4px;
+  border: none;
+  border-radius: var(--vf-radius-sm);
+  background: transparent;
+  color: var(--vf-text-muted);
+  font-size: var(--vf-text-xs);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tabBtn:hover {
+  background-color: var(--vf-bg-hover);
+  color: var(--vf-text-primary);
+}
+
+.tabBtnActive {
+  background-color: var(--vf-bg-elevated);
+  color: var(--vf-text-primary);
+}
+
+.body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sectionHeader {
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--vf-border-subtle);
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sectionTitle {
+  font-size: var(--vf-text-sm);
+  font-weight: 600;
+  color: var(--vf-text-primary);
+}
+
+.monoDim {
+  font-family: var(--vf-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--vf-text-xs);
+  color: var(--vf-text-dim);
+}
+
+.desc {
+  margin-top: 4px;
+  font-size: var(--vf-text-xs);
+  color: var(--vf-text-muted);
+  line-height: 1.45;
+}
+
+.metaRow {
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--vf-text-xs);
+  color: var(--vf-text-dim);
+}
+
+.paramList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.paramItem {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.paramLabelRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--vf-text-sm);
+  color: var(--vf-text-secondary);
+}
+
+.paramValue {
+  font-family: var(--vf-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--vf-text-xs);
+  color: var(--vf-accent-primary-hover);
+}
+
+.rangeInput {
+  width: 100%;
+  accent-color: var(--vf-accent-primary-hover);
+  cursor: pointer;
+}
+
+.selectInput,
+.textarea {
+  width: 100%;
+  background-color: var(--vf-bg-surface-alt);
+  border: 1px solid var(--vf-border-default);
+  border-radius: var(--vf-radius-sm);
+  padding: 6px 8px;
+  font-size: var(--vf-text-sm);
+  color: var(--vf-text-primary);
+}
+
+.checkboxRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--vf-text-sm);
+  color: var(--vf-text-secondary);
+  cursor: pointer;
+}
+
+.dividerTop {
+  padding-top: 12px;
+  border-top: 1px solid var(--vf-border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.histogramBox {
+  height: 78px;
+  background-color: var(--vf-bg-surface-alt);
+  border: 1px solid var(--vf-border-subtle);
+  border-radius: var(--vf-radius-sm);
+  padding: 6px;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.histBar {
+  flex: 1;
+  background-color: var(--vf-text-muted);
+  opacity: 0.7;
+  border-radius: 1px 1px 0 0;
+}
+
+.profileGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.profileBtn {
+  padding: 6px 8px;
+  border-radius: var(--vf-radius-sm);
+  border: 1px solid var(--vf-border-default);
+  background-color: var(--vf-bg-surface-alt);
+  color: var(--vf-text-muted);
+  font-size: var(--vf-text-sm);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.profileBtnActive {
+  background-color: var(--vf-bg-active-vector);
+  border-color: var(--vf-accent-vector-hover);
+  color: var(--vf-text-primary);
+}
+
+.pathList {
+  max-height: 200px;
+  overflow-y: auto;
+  border: 1px solid var(--vf-border-subtle);
+  border-radius: var(--vf-radius-sm);
+  background-color: var(--vf-bg-surface-alt);
+}
+
+.pathRow {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--vf-border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--vf-text-sm);
+}
+
+.pathNameGroup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.colorSwatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  flex-shrink: 0;
+}
+
+.truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.linkBtn {
+  background: transparent;
+  border: none;
+  font-size: var(--vf-text-xs);
+  color: var(--vf-text-muted);
+  cursor: pointer;
+}
+
+.linkBtn:hover {
+  color: var(--vf-text-primary);
+}
+
+.btnGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.presetChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.presetBtn {
+  text-align: left;
+  padding: 4px 8px;
+  border-radius: var(--vf-radius-sm);
+  border: 1px solid var(--vf-border-default);
+  background-color: var(--vf-bg-elevated);
+  color: var(--vf-text-secondary);
+  font-size: var(--vf-text-xs);
+  cursor: pointer;
+}
+
+.presetBtn:hover:not(:disabled) {
+  background-color: var(--vf-bg-hover);
+}
+
+.errorBox {
+  padding: 8px 10px;
+  border-radius: var(--vf-radius-sm);
+  border: 1px solid var(--vf-accent-danger);
+  background-color: var(--vf-accent-danger-soft);
+  color: var(--vf-text-primary);
+  font-size: var(--vf-text-sm);
+}
+
+.cardBox {
+  padding: 8px 10px;
+  border-radius: var(--vf-radius-sm);
+  border: 1px solid var(--vf-border-subtle);
+  background-color: var(--vf-bg-surface-alt);
+  font-size: var(--vf-text-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bulletList {
+  margin: 0;
+  padding-left: 16px;
+  font-size: var(--vf-text-xs);
+  color: var(--vf-text-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.spin {
+  animation: vfSpin 1s linear infinite;
+}
+
+@keyframes vfSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}

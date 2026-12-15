@@ -1,0 +1,282 @@
+.section {
+  height: var(--vf-graph-height);
+  flex-shrink: 0;
+  border-top: 1px solid var(--vf-border-default);
+  background-color: var(--vf-bg-app);
+  display: flex;
+  flex-direction: column;
+}
+
+.header {
+  height: 36px;
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--vf-border-default);
+  background-color: var(--vf-bg-surface);
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.headerLeft {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--vf-text-sm);
+}
+
+.title {
+  font-family: var(--vf-font-display);
+  font-weight: 600;
+  color: var(--vf-text-primary);
+}
+
+.dim {
+  color: var(--vf-text-muted);
+}
+
+.monoMetrics {
+  font-family: var(--vf-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--vf-text-xs);
+  color: var(--vf-text-dim);
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+}
+
+.addMenu {
+  position: absolute;
+  right: 0;
+  bottom: 36px;
+  width: 288px;
+  max-height: 256px;
+  background-color: var(--vf-bg-surface);
+  border: 1px solid var(--vf-border-strong);
+  border-radius: var(--vf-radius-md);
+  box-shadow: var(--vf-shadow-elevated);
+  z-index: var(--vf-z-popover);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.addMenuHeader {
+  padding: 8px;
+  border-bottom: 1px solid var(--vf-border-default);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.searchInput {
+  flex: 1;
+  background-color: var(--vf-bg-surface-alt);
+  border: 1px solid var(--vf-border-default);
+  border-radius: var(--vf-radius-xs);
+  padding: 4px 8px;
+  font-size: var(--vf-text-sm);
+  color: var(--vf-text-primary);
+}
+
+.addMenuList {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.addMenuItem {
+  width: 100%;
+  text-align: left;
+  padding: 8px 12px;
+  border: none;
+  border-bottom: 1px solid var(--vf-border-subtle);
+  background: transparent;
+  cursor: pointer;
+}
+
+.addMenuItem:hover {
+  background-color: var(--vf-bg-hover);
+}
+
+.addMenuItemTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--vf-text-sm);
+  font-weight: 500;
+  color: var(--vf-text-primary);
+}
+
+.addMenuItemDesc {
+  font-size: var(--vf-text-xs);
+  color: var(--vf-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.graphViewport {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+}
+
+.graphLayer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.wiresSvg {
+  overflow: visible;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.wireGroup {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.nodeCard {
+  position: absolute;
+  pointer-events: auto;
+  border-radius: var(--vf-radius-sm);
+  border: 1px solid var(--vf-border-default);
+  background-color: var(--vf-bg-surface);
+  box-shadow: var(--vf-shadow-elevated);
+}
+
+.nodeCard:hover {
+  border-color: var(--vf-border-strong);
+}
+
+.nodeCardSelected {
+  background-color: var(--vf-bg-elevated);
+  border-color: var(--vf-accent-primary-hover);
+}
+
+.nodeCardDisabled {
+  opacity: 0.55;
+}
+
+.nodeTitleBar {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--vf-border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  cursor: grab;
+}
+
+.nodeTitle {
+  font-size: var(--vf-text-xs);
+  font-weight: 600;
+  color: var(--vf-text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nodeActions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.nodeActionBtn {
+  background: transparent;
+  border: none;
+  padding: 2px;
+  color: var(--vf-text-dim);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+}
+
+.nodeActionBtn:hover {
+  color: var(--vf-text-primary);
+}
+
+.nodeActionBypass {
+  color: var(--vf-accent-warning);
+}
+
+.portsBody {
+  position: relative;
+  padding: 8px 10px;
+  font-size: 10px;
+}
+
+.portRowIn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 20px;
+  color: var(--vf-text-muted);
+}
+
+.portRowOut {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  height: 20px;
+  color: var(--vf-text-secondary);
+}
+
+.socketIn {
+  margin-left: -15px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1px solid var(--vf-bg-app);
+  cursor: crosshair;
+  padding: 0;
+  transition: transform var(--vf-duration-fast) var(--vf-ease-out);
+}
+
+.socketOut {
+  margin-right: -15px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1px solid var(--vf-bg-app);
+  cursor: crosshair;
+  padding: 0;
+  transition: transform var(--vf-duration-fast) var(--vf-ease-out);
+}
+
+.socketOut:hover,
+.socketCompatible {
+  transform: scale(1.4);
+  outline: 2px solid var(--vf-text-primary);
+}
+
+.nodeFooter {
+  padding: 4px 10px;
+  border-top: 1px solid var(--vf-border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--vf-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 10px;
+  color: var(--vf-text-dim);
+}
+
+.nodeError {
+  color: var(--vf-accent-danger);
+}

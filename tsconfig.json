@@ -17,12 +17,16 @@
     "allowJs": true,
     "jsx": "react-jsx",
     "paths": {
-      "@/*": [
-        "./*"
-      ]
+      "@/*": ["./*"],
+      "@renderer/*": ["./src/renderer/*"],
+      "@features/*": ["./src/renderer/features/*"],
+      "@shared/*": ["./src/renderer/shared/*"],
+      "@stores/*": ["./src/renderer/stores/*"],
+      "@electron-shared/*": ["./electron/shared/*"]
     },
     "allowImportingTsExtensions": true,
     "noEmit": true
   },
-  "exclude": ["dist"]
+  "include": ["src", "vite.config.ts", "server.ts"],
+  "exclude": ["dist", "dist-electron", "electron"]
 }

@@ -1,0 +1,36 @@
+/* VS Code-Inspired Dark Studio Theme */
+:root,
+[data-theme="dark"] {
+  --vf-bg-app: #0f1115;
+  --vf-bg-surface: #13161c;
+  --vf-bg-surface-alt: #0b0d11;
+  --vf-bg-elevated: #1b2029;
+  --vf-bg-hover: #212733;
+  --vf-bg-active: rgba(59, 130, 246, 0.16);
+  --vf-bg-active-vector: rgba(16, 185, 129, 0.15);
+  --vf-bg-overlay: rgba(0, 0, 0, 0.72);
+
+  --vf-border-subtle: #1f242e;
+  --vf-border-default: #252a34;
+  --vf-border-strong: #323a4a;
+
+  --vf-text-primary: #f1f5f9;
+  --vf-text-secondary: #cbd5e1;
+  --vf-text-muted: #94a3b8;
+  --vf-text-dim: #64748b;
+
+  --vf-accent-primary: #2563eb;
+  --vf-accent-primary-hover: #3b82f6;
+  --vf-accent-vector: #059669;
+  --vf-accent-vector-hover: #10b981;
+  --vf-accent-warning: #d97706;
+  --vf-accent-danger: #dc2626;
+  --vf-accent-danger-soft: rgba(220, 38, 38, 0.14);
+
+  --vf-grid-dot: rgba(148, 163, 184, 0.14);
+  --vf-checker-a: #13161c;
+  --vf-checker-b: #1a1e26;
+  --vf-scrollbar-thumb: #2b313d;
+  --vf-scrollbar-thumb-hover: #3d4555;
+  --vf-shadow-elevated: 0 12px 32px rgba(0, 0, 0, 0.45);
+}

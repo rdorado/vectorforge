@@ -1,4 +1,3 @@
-import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
@@ -6,15 +5,14 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
+    base: './',
     plugins: [
       react(),
-      tailwindcss(),
       // Copies src/assets into dist/ so root-relative URLs like
-      // "/src/assets/images/..." (e.g. generate_image output) still resolve
-      // in production builds. Do not remove.
+      // "/src/assets/images/..." still resolve in production builds.
       {
         name: 'copy-unbundled-src-assets',
-        apply: 'build',
+        apply: 'build' as const,
         closeBundle(error?: Error): void {
           if (error) {
             return;
@@ -28,16 +26,23 @@ export default defineConfig(() => {
         },
       },
     ],
+    css: {
+      modules: {
+        localsConvention: 'camelCaseOnly' as const,
+      },
+    },
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),
+        '@renderer': path.resolve(__dirname, 'src/renderer'),
+        '@features': path.resolve(__dirname, 'src/renderer/features'),
+        '@shared': path.resolve(__dirname, 'src/renderer/shared'),
+        '@stores': path.resolve(__dirname, 'src/renderer/stores'),
+        '@electron-shared': path.resolve(__dirname, 'electron/shared'),
       },
     },
     server: {
-      // HMR is disabled in AI Studio via DISABLE_HMR env var.
-      // Do not modify—file watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== 'true',
-      // Disable file watching when DISABLE_HMR is true to save CPU during agent edits.
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
     },
   };

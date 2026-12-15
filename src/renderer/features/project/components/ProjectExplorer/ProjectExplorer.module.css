@@ -1,0 +1,211 @@
+.sidebar {
+  width: var(--vf-sidebar-left-width);
+  flex-shrink: 0;
+  border-right: 1px solid var(--vf-border-default);
+  background-color: var(--vf-bg-surface);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.header {
+  padding: 10px;
+  border-bottom: 1px solid var(--vf-border-default);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 2px;
+  background-color: var(--vf-bg-surface-alt);
+  border: 1px solid var(--vf-border-subtle);
+  border-radius: var(--vf-radius-sm);
+}
+
+.tabBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 4px;
+  font-size: var(--vf-text-sm);
+  font-weight: 500;
+  border: none;
+  border-radius: var(--vf-radius-xs);
+  background: transparent;
+  color: var(--vf-text-muted);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.tabBtn:hover {
+  color: var(--vf-text-primary);
+}
+
+.tabBtnActive {
+  background-color: var(--vf-bg-elevated);
+  color: var(--vf-text-primary);
+}
+
+.scopeRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--vf-text-xs);
+  color: var(--vf-text-muted);
+}
+
+.scopeGroup {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  background-color: var(--vf-bg-surface-alt);
+  border: 1px solid var(--vf-border-subtle);
+  border-radius: var(--vf-radius-sm);
+}
+
+.scopeBtn {
+  padding: 2px 8px;
+  border: none;
+  border-radius: var(--vf-radius-xs);
+  background: transparent;
+  color: var(--vf-text-muted);
+  font-size: var(--vf-text-xs);
+  cursor: pointer;
+}
+
+.scopeBtnActive {
+  background-color: var(--vf-accent-primary);
+  color: #ffffff;
+}
+
+.treeBody {
+  flex: 1;
+  overflow-y: auto;
+  padding: 6px 0;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  font-size: var(--vf-text-sm);
+  color: var(--vf-text-secondary);
+  cursor: pointer;
+  transition: background-color var(--vf-duration-fast) var(--vf-ease-out);
+}
+
+.row:hover {
+  background-color: var(--vf-bg-hover);
+}
+
+.rowSelected {
+  background-color: var(--vf-bg-active);
+  color: var(--vf-text-primary);
+}
+
+.rowSelectedVector {
+  background-color: var(--vf-bg-active-vector);
+  color: var(--vf-text-primary);
+}
+
+.expandBtn {
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: var(--vf-text-dim);
+  flex-shrink: 0;
+  cursor: pointer;
+  padding: 0;
+}
+
+.leafDot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background-color: var(--vf-border-strong);
+}
+
+.rowName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+.renameInput {
+  flex: 1;
+  min-width: 0;
+  background-color: var(--vf-bg-app);
+  border: 1px solid var(--vf-accent-primary-hover);
+  border-radius: var(--vf-radius-xs);
+  padding: 2px 6px;
+  font-size: var(--vf-text-sm);
+  color: var(--vf-text-primary);
+}
+
+.metric {
+  font-family: var(--vf-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--vf-text-xs);
+  color: var(--vf-text-dim);
+  flex-shrink: 0;
+}
+
+.rowActions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  opacity: 0;
+  flex-shrink: 0;
+  transition: opacity var(--vf-duration-fast) var(--vf-ease-out);
+}
+
+.row:hover .rowActions {
+  opacity: 1;
+}
+
+.iconBtn {
+  background: transparent;
+  border: none;
+  padding: 3px;
+  color: var(--vf-text-muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.iconBtn:hover {
+  color: var(--vf-text-primary);
+}
+
+.iconDanger:hover {
+  color: var(--vf-accent-danger);
+}
+
+.iconLinked {
+  color: var(--vf-accent-vector-hover);
+}
+
+.iconLocked {
+  color: var(--vf-accent-warning);
+}
+
+.footer {
+  padding: 10px;
+  border-top: 1px solid var(--vf-border-default);
+}

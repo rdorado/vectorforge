@@ -1,0 +1,46 @@
+/* Design Tokens & Structural Geometry (Theme-Agnostic) */
+:root {
+  /* Typography */
+  --vf-font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --vf-font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --vf-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Type Scale */
+  --vf-text-xs: 11px;
+  --vf-text-sm: 12px;
+  --vf-text-base: 13px;
+  --vf-text-md: 14px;
+  --vf-text-lg: 16px;
+  --vf-text-xl: 20px;
+
+  /* Spacing Scale */
+  --vf-space-1: 4px;
+  --vf-space-2: 8px;
+  --vf-space-3: 12px;
+  --vf-space-4: 16px;
+  --vf-space-5: 20px;
+  --vf-space-6: 24px;
+
+  /* Radii */
+  --vf-radius-xs: 3px;
+  --vf-radius-sm: 4px;
+  --vf-radius-md: 6px;
+  --vf-radius-lg: 8px;
+
+  /* Panel Geometry */
+  --vf-topbar-height: 46px;
+  --vf-sidebar-left-width: 272px;
+  --vf-sidebar-right-width: 320px;
+  --vf-graph-height: 268px;
+
+  /* Z-Index Layers */
+  --vf-z-canvas: 1;
+  --vf-z-hud: 10;
+  --vf-z-popover: 30;
+  --vf-z-modal: 50;
+  --vf-z-toast: 60;
+
+  /* Motion */
+  --vf-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --vf-duration-fast: 140ms;
+}

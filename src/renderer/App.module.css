@@ -1,0 +1,40 @@
+.shell {
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--vf-bg-app);
+  color: var(--vf-text-primary);
+}
+
+.mainGrid {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+.loading {
+  height: 100vh;
+  width: 100vw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--vf-bg-app);
+  color: var(--vf-text-secondary);
+  font-size: var(--vf-text-md);
+}
+
+.toast {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: var(--vf-z-toast);
+  background-color: var(--vf-bg-elevated);
+  border: 1px solid var(--vf-border-strong);
+  color: var(--vf-text-primary);
+  font-size: var(--vf-text-sm);
+  padding: 8px 14px;
+  border-radius: var(--vf-radius-sm);
+  box-shadow: var(--vf-shadow-elevated);
+}

@@ -1,0 +1,90 @@
+@import "./variables.css";
+@import "./themes/dark.css";
+@import "./themes/light.css";
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  font-family: var(--vf-font-sans);
+  font-size: var(--vf-text-base);
+  background-color: var(--vf-bg-app);
+  color: var(--vf-text-primary);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--vf-font-display);
+  margin: 0;
+}
+
+p {
+  margin: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  color: inherit;
+}
+
+code,
+pre,
+.font-mono {
+  font-family: var(--vf-font-mono);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.studio-grid-bg {
+  background-color: var(--vf-bg-app);
+  background-image: radial-gradient(circle, var(--vf-grid-dot) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.checkerboard-bg {
+  background-color: var(--vf-checker-a);
+  background-image:
+    linear-gradient(45deg, var(--vf-checker-b) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--vf-checker-b) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--vf-checker-b) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--vf-checker-b) 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
+
+/* Studio slim scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--vf-scrollbar-thumb);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--vf-scrollbar-thumb-hover);
+}
