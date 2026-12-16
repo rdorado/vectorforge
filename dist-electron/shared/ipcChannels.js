@@ -1,7 +1,4 @@
-"use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.IPC_CHANNELS = void 0;
-exports.IPC_CHANNELS = {
+export const IPC_CHANNELS = {
     PROJECT_OPEN_DIALOG: "vf:project:open-dialog",
     PROJECT_SAVE_DIALOG: "vf:project:save-dialog",
     EXPORT_SVG_DIALOG: "vf:export:svg-dialog",
